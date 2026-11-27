@@ -104,7 +104,7 @@
       if (lote.nSuelo === null) faltan.push("N de nitratos 0–60 cm");
       else n = R.dosisN(lote.umbralN, lote.nSuelo);
     } else n = 0;
-    if (lote.bray === null) faltan.push("P Bray");
+    if (lote.bray === null) faltan.push("P extractable");
     if (lote.arcilla === null) faltan.push("arcilla");
     if (lote.bray !== null && lote.arcilla !== null) {
       p = R.dosisP({
@@ -128,17 +128,17 @@
     // Nitrógeno
     html += `<div class="tarjeta"><h2>Nitrógeno</h2>`;
     if (lote.cultivo === "soja") html += `<p class="ayuda">En soja no se calcula dosis de N.</p>`;
-    else if (n === null) html += `<p class="ayuda">Cargá el N de nitratos 0–60 cm a la siembra.</p>`;
+    else if (n === null) html += `<p class="ayuda">Falta cargar el N de nitratos 0–60 cm a la siembra.</p>`;
     else html += `<div class="resultados"><div class="dato"><div class="etq">Dosis de N</div><div class="val">${kg(n, "N")}</div></div></div>
       <p class="ayuda">Umbral ${fmt(lote.umbralN, 0)} kg N/ha (suelo + fertilizante) − ${fmt(lote.nSuelo, 0)} kg N/ha de nitratos en el suelo.</p>`;
     html += `</div>`;
 
     // Fósforo
     html += `<div class="tarjeta"><h2>Fósforo</h2>`;
-    if (!p) html += `<p class="ayuda">Cargá el P Bray y la arcilla.</p>`;
+    if (!p) html += `<p class="ayuda">Falta cargar el P extractable y la arcilla.</p>`;
     else {
       const bajo = p.deficit > 0;
-      html += `<p class="ayuda" style="margin-top:0">Para subir 1 ppm el P Bray de este suelo hacen falta <b>${fmt(p.porPpm, 1)} kg de P/ha</b> (dosis equivalente). P Bray ${fmt(lote.bray, 1)} ppm; nivel crítico ${fmt(lote.criticoP, 1)} ppm.</p>
+      html += `<p class="ayuda" style="margin-top:0">Para subir 1 ppm el P extractable de este suelo hacen falta <b>${fmt(p.porPpm, 1)} kg de P/ha</b> (dosis equivalente). P Bray ${fmt(lote.bray, 1)} ppm; nivel crítico ${fmt(lote.criticoP, 1)} ppm.</p>
         <div class="dosis-p">
           <div class="dato"><div class="etq">Dosis de suficiencia</div><div class="val">${kg(p.suficiencia, "P")}</div>${p2o5(p.suficiencia)}</div>
           <p class="explica">${bajo
@@ -150,7 +150,7 @@
         </div>`;
       const avisos = R.avisosRubio({ bray: lote.bray, arcilla: lote.arcilla });
       if (avisos.length) html += `<div class="aviso">${avisos.join("<br>")}</div>`;
-      html += `<p class="ayuda fuente">Dosis equivalente según Rubio et al. (2008), con arcilla, P Bray y zona. Se ajustó en Molisoles no calcáreos de la Región Pampeana (0–20 cm), incubados en laboratorio. Niveles críticos: Sucunza et al. (2018). P en grano: tablas del IPNI.</p>`;
+      html += `<p class="ayuda fuente">Dosis equivalente según Rubio et al. (2008), con arcilla, P extractable y zona. Se ajustó en Molisoles no calcáreos de la Región Pampeana (0–20 cm), incubados en laboratorio. Niveles críticos: Sucunza et al. (2018). P en grano: tablas del IPNI.</p>`;
     }
     html += `</div>`;
     html += `<div class="botones"><button class="btn" id="ir-comb">Ver la combinación más económica</button>
@@ -219,7 +219,7 @@
       if (!r.ok) throw new Error(r.status);
       datos = await r.json();
     } catch {
-      toast("No se pudieron descargar los precios: revisá la conexión");
+      toast("No se pudieron descargar los precios: revisar la conexión");
       return;
     }
     const fecha = datos.fecha ? datos.fecha.split("-").reverse().join("/") : "";
@@ -248,9 +248,9 @@
     const n = num("#nf-n"), p = num("#nf-p"), k = num("#nf-k"), s = num("#nf-s");
     const precio = Motor.leerNumero($("#nf-precio").value);
     const dens = Motor.leerNumero($("#nf-densidad").value);
-    if (!dens.ok) { toast("Revisá la densidad"); return; }
+    if (!dens.ok) { toast("Revisar la densidad"); return; }
     if (!nombre) { toast("Falta el nombre"); return; }
-    if ([n, p, k, s].some((v) => isNaN(v) || v > 100) || !precio.ok) { toast("Revisá los porcentajes y el precio"); return; }
+    if ([n, p, k, s].some((v) => isNaN(v) || v > 100) || !precio.ok) { toast("Revisar los porcentajes y el precio"); return; }
     if (n + p + k + s <= 0) { toast("El fertilizante tiene que tener algún nutriente"); return; }
     catalogo.push({ id: "f" + Date.now().toString(36), nombre, n, p, k, s, precio: precio.valor === null ? null : Math.round(precio.valor),
       ...(dens.valor > 0 ? { densidad: dens.valor } : {}) });
@@ -282,7 +282,7 @@
     $("#comb-req").innerHTML = `<p class="ayuda" style="margin:0">A cubrir: <b>${fmt(n, 0)} kg N/ha</b> y <b>${fmt(pReq, 0)} kg P/ha</b>.</p>`;
     if (n <= 0 && pReq <= 0) { lista.innerHTML = `<div class="aviso">Con estos datos no hace falta fertilizar con N ni con P.</div>`; return; }
     const ops = R.combinaciones(catalogo, n, pReq);
-    if (!ops.length) { lista.innerHTML = `<div class="aviso">No hay fertilizantes con precio que cubran lo necesario. Cargá los precios en la pantalla Fertilizantes.</div>`; return; }
+    if (!ops.length) { lista.innerHTML = `<div class="aviso">No hay fertilizantes con precio que cubran lo necesario. Los precios se cargan en la pantalla Fertilizantes.</div>`; return; }
     const fecha = leer(CLAVE_FECHA, "");
     lista.innerHTML = ops.map((o, i) => {
       const filas = o.items.map((it) => `<li><span class="prod">${escapar(it.f.nombre)}</span>
@@ -318,7 +318,7 @@
       ["Rendimiento esperado", tHa() > 0 ? `${fmt(tHa(), 1)} t/ha` : null],
       lote.cultivo !== "soja" ? ["N de nitratos 0–60 cm a la siembra", num(lote.nSuelo, 0, "kg N/ha")] : null,
       lote.cultivo !== "soja" ? ["Umbral de N (suelo + fertilizante)", num(lote.umbralN, 0, "kg N/ha")] : null,
-      ["P Bray 1 (0–20 cm)", num(lote.bray, 1, "ppm")],
+      ["P extractable Bray 1 (0–20 cm)", num(lote.bray, 1, "ppm")],
       ["Nivel crítico de P", `${fmt(lote.criticoP, 1)} ppm`],
       ["Arcilla (0–20 cm)", num(lote.arcilla, 1, "%")],
       ["Densidad aparente", num(lote.densidad, 2, "g/cm³")],
@@ -335,7 +335,7 @@
     if (p) {
       const fila = (nombre, v, explica) => `<tr><td>${nombre}</td><td><b>${fmt(v, 0)}</b></td><td>${fmt(v * R.P_A_P2O5, 0)}</td><td>${explica}</td></tr>`;
       h += `<section class="bloque"><h2>Fósforo</h2>
-        <p>Dosis equivalente: <b>${fmt(p.porPpm, 1)} kg de P/ha</b> para subir 1 ppm el P Bray (coeficiente b = ${fmt(p.b, 3)}).</p>
+        <p>Dosis equivalente: <b>${fmt(p.porPpm, 1)} kg de P/ha</b> para subir 1 ppm el P extractable (coeficiente b = ${fmt(p.b, 3)}).</p>
         <table class="inf-tabla"><tr><th>Dosis</th><th>kg P/ha</th><th>kg P₂O₅/ha</th><th></th></tr>
           ${fila("Suficiencia", p.suficiencia, p.deficit > 0 ? "Lleva el P del suelo al nivel crítico para el cultivo de esta campaña." : "El P del suelo ya está en el nivel crítico o por encima.")}
           ${fila("Construcción y mantenimiento", p.construccion, `Además repone el P que exporta la cosecha (${fmt(p.exportacion, 0)} kg P/ha), para que el suelo siga en el nivel crítico la campaña siguiente.`)}
@@ -368,12 +368,12 @@
           <td>${[g.n, g.p2o5, g.k2o, g.s].map((v) => fmt(v, 0)).join("-")}</td><td>${fmt(f.precio, 0)}</td>
           <td>${u(cc.n)}</td><td>${u(cc.p)}</td><td>${u(cc.p2o5)}</td></tr>`;
       }).join("")}</table>
-      <p class="nota">En los compuestos, el precio se reparte entre N y P según lo que costaría cada nutriente en el fertilizante simple más barato.</p></section>`;
+      <p class="nota">En los compuestos, el precio se reparte entre N y P según lo que costaría cada nutriente en el fertilizante simple de menor costo.</p></section>`;
 
     h += `<section class="bloque"><h2>Fuentes</h2><ul class="nota">
       <li>N: método del umbral (N de nitratos 0–60 cm a la siembra + N del fertilizante).</li>
-      <li>Dosis equivalente de P: Rubio, G., Cabello, M.J., Gutiérrez Boem, F.H., Munaro, E. 2008. Estimating available soil phosphorus increases after phosphorus additions in Mollisols. Soil Sci. Soc. Am. J. 72:1721–1727 (modelo con arcilla, P Bray y zona).</li>
-      <li>Niveles críticos de P Bray: Sucunza, F.A., Gutiérrez Boem, F.H., García, F.O., Boxler, M., Rubio, G. 2018. Long-term phosphorus fertilization of wheat, soybean and maize on Mollisols. Eur. J. Agron. 96:87–95.</li>
+      <li>Dosis equivalente de P: Rubio, G., Cabello, M.J., Gutiérrez Boem, F.H., Munaro, E. 2008. Estimating available soil phosphorus increases after phosphorus additions in Mollisols. Soil Sci. Soc. Am. J. 72:1721–1727 (modelo con arcilla, P extractable y zona).</li>
+      <li>Niveles críticos de P extractable (Bray 1): Sucunza, F.A., Gutiérrez Boem, F.H., García, F.O., Boxler, M., Rubio, G. 2018. Long-term phosphorus fertilization of wheat, soybean and maize on Mollisols. Eur. J. Agron. 96:87–95.</li>
       <li>P exportado en grano: tablas de requerimientos e índices de cosecha del IPNI.</li>
     </ul></section>`;
     h += inf.pie();

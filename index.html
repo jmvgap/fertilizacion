@@ -12,6 +12,24 @@
 </head>
 <body>
 <main>
+  <!-- ============ INICIO ============ -->
+  <section class="pantalla" id="p-inicio">
+    <div class="titulo-app">
+      <div><b>Calculadora de Fertilización</b></div>
+      <button class="btn-info" data-ayuda aria-label="Ayuda">?</button>
+      <button class="btn-info" data-acerca aria-label="Acerca de">i</button>
+    </div>
+    <div class="modulos-inicio">
+      <button class="tarjeta modulo-inicio" data-ir-modulo="distribucion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c3-8 5-8 8 0M8 18c3-8 5-8 8 0M14 18c3-8 5-8 8 0"/></svg>
+        <span><b>Distribución</b><span class="ayuda">Ensayo de cajas: uniformidad, ancho de trabajo y regulación de la dosis.</span></span>
+      </button>
+      <button class="tarjeta modulo-inicio" data-ir-modulo="recomendacion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l-1 5 4 11a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3l4-11z"/><path d="M8 14h8"/></svg>
+        <span><b>Recomendación y costos</b><span class="ayuda">Dosis de N y P del lote y combinación de fertilizantes de menor costo.</span></span>
+      </button>
+    </div>
+  </section>
   <!-- ============ ENSAYO ============ -->
   <section class="pantalla" id="p-ensayo">
     <div class="titulo-app">
@@ -47,7 +65,9 @@
       </div>
       <svg class="grafico" id="esquema-cajas" style="max-width:300px"></svg>
       <p class="ayuda">La distancia se mide <b>de centro a centro</b> de caja.</p>
-      <h3>Boca de la caja (para calcular kg/ha)</h3>
+      <label class="campo"><span>Pasadas sobre las cajas</span><input type="text" inputmode="numeric" data-campo="nPasadas" data-tipo="entero"></label>
+      <p class="ayuda">Si la masa se acumuló en más de una pasada, la dosis estimada se divide por esa cantidad.</p>
+      <h3>Boca de la caja (para estimar kg/ha)</h3>
       <div class="fila">
         <label class="campo"><span>Ancho (cm)</span><input type="text" inputmode="decimal" data-campo="bocaAncho" data-tipo="numero"></label>
         <label class="campo"><span>Largo (cm)</span><input type="text" inputmode="decimal" data-campo="bocaLargo" data-tipo="numero"></label>
@@ -56,12 +76,13 @@
 
     <div class="tarjeta">
       <h2>Guardar y abrir ensayos</h2>
-      <p class="ayuda">Acá no se carga nada. Con <b>Guardar</b>, el ensayo que estás viendo queda archivado en este celular con su nombre, para volver a abrirlo después. <b>Nuevo</b> empieza uno en blanco. <b>Exportar CSV</b> genera un archivo para abrir en Excel o mandar por correo.</p>
+      <p class="ayuda">Con <b>Guardar</b>, el ensayo actual queda archivado en este celular con su nombre, para volver a abrirlo después. <b>Nuevo</b> empieza uno en blanco. <b>Exportar CSV</b> genera un archivo para abrir en Excel; <b>Compartir CSV</b> lo envía por WhatsApp, correo u otra aplicación, y quien lo recibe puede abrirlo con <b>Importar CSV</b>.</p>
       <div class="botones">
         <button class="btn" id="btn-guardar">Guardar</button>
         <button class="btn sec" id="btn-nuevo">Nuevo</button>
         <button class="btn sec" id="btn-ejemplo">Cargar ejemplo</button>
         <button class="btn sec" id="btn-exportar">Exportar CSV</button>
+        <button class="btn sec" id="btn-compartir">Compartir CSV</button>
         <button class="btn sec" id="btn-importar">Importar CSV</button>
         <button class="btn sec" data-informe="distribucion">Informe PDF</button>
         <input type="file" id="archivo-csv" accept=".csv,text/csv,text/plain" hidden>
@@ -98,7 +119,7 @@
     <div class="tarjeta">
       <h2>Fósforo</h2>
       <div class="fila">
-        <label class="campo"><span>P Bray 1, 0–20 cm (ppm)</span><input type="text" inputmode="decimal" data-lote="bray"></label>
+        <label class="campo"><span>P extractable Bray 1, 0–20 cm (ppm)</span><input type="text" inputmode="decimal" data-lote="bray"></label>
         <label class="campo"><span>Nivel crítico (ppm)</span><input type="text" inputmode="decimal" data-lote="criticoP"></label>
       </div>
       <div class="fila">
@@ -142,7 +163,7 @@
         <label class="campo"><span>K %</span><input type="text" inputmode="decimal" id="nf-k"></label>
         <label class="campo"><span>S %</span><input type="text" inputmode="decimal" id="nf-s"></label>
       </div>
-      <p class="ayuda">Porcentajes de elemento (P, no P₂O₅). Si tenés el grado en óxidos: P = P₂O₅ ÷ 2,29 y K = K₂O ÷ 1,2.</p>
+      <p class="ayuda">Porcentajes de elemento (P, no P₂O₅). Si el grado está en óxidos: P = P₂O₅ ÷ 2,29 y K = K₂O ÷ 1,2.</p>
       <div class="fila">
         <label class="campo"><span>Precio (U$S/t)</span><input type="text" inputmode="numeric" id="nf-precio"></label>
         <label class="campo"><span>Densidad (kg/L, solo líquidos)</span><input type="text" inputmode="decimal" id="nf-densidad"></label>
@@ -171,7 +192,7 @@
       <button class="btn sec" id="inf-volver">Volver</button>
       <button class="btn" id="inf-imprimir">Guardar como PDF</button>
     </div>
-    <p class="ayuda nota-imprimir">Se abre el diálogo de impresión: elegí <b>Guardar como PDF</b> como impresora.</p>
+    <p class="ayuda nota-imprimir">Se abre el diálogo de impresión: elegir <b>Guardar como PDF</b> como impresora.</p>
     <div class="informe" id="informe"></div>
   </section>
 
@@ -179,47 +200,86 @@
   <section class="pantalla" id="p-ayuda">
     <div class="tarjeta ayuda-texto">
       <h2>Ayuda</h2>
+      <p>La aplicación tiene dos módulos independientes:</p>
+      <ul>
+        <li><b>Distribución:</b> evalúa, con un ensayo de cajas, la uniformidad con que una fertilizadora reparte el producto, y ayuda a definir el ancho de trabajo y a regular la dosis.</li>
+        <li><b>Recomendación y costos:</b> calcula las dosis de N y P de un lote, compara el costo de los fertilizantes y busca la combinación de menor costo.</li>
+      </ul>
+      <p>La pantalla de <b>Inicio</b> muestra los dos módulos. Para cambiar de módulo se vuelve a ella con el botón <b>Inicio</b> (la casa) de la barra inferior o con el botón "atrás" del celular. Dentro de cada módulo, las pantallas se cambian con las pestañas de abajo o deslizando el dedo de costado.</p>
       <details open>
         <summary>Cómo usar el módulo Distribución</summary>
-        <p>Para pasar de una pantalla a otra podés tocar las pestañas de abajo o deslizar el dedo de costado. El botón ⇄ de la barra cambia de módulo.</p>
         <ol>
-          <li><b>Ensayo:</b> cargá el nombre, la máquina y el fertilizante; la cantidad de cajas y la distancia entre ellas, medida <b>de centro a centro</b>; y la medida de la boca de la caja si querés la dosis en kg/ha.</li>
-          <li><b>Cajas:</b> cargá el peso de cada caja en orden. La caja 1 es la del extremo izquierdo mirando en el sentido de avance. Si una caja no tiene dato, dejala vacía y se interpola entre sus vecinas; si no recogió nada, poné 0. Es más cómodo con el celular acostado.</li>
-          <li><b>Pasadas:</b> elegí <b>Continuo</b> (todas las pasadas en el mismo sentido, por ejemplo en un recorrido en redondo) o <b>Alternado</b> (ida y vuelta). Mové el ancho de trabajo y mirá cómo cambian el CV y la dosis. Tocá una barra para ver cuánto aporta cada pasada.</li>
-          <li><b>Curva CV:</b> muestra el CV para cada ancho y los rangos de ancho en verde y en amarillo. Tocá la curva para elegir un ancho.</li>
-          <li><b>Dosis:</b> dosis medida en el ensayo y calibración de la máquina con el caudal (kg/min), la velocidad y el ancho.</li>
-          <li><b>Guardar e informe:</b> en Ensayo podés guardar el ensayo en el celular, exportarlo a CSV o generar el <b>Informe PDF</b>.</li>
+          <li><b>Ensayo:</b> se cargan el nombre, la máquina y el fertilizante; la cantidad de cajas y la distancia entre ellas, medida <b>de centro a centro</b>; y la cantidad de pasadas hechas sobre las cajas. Para obtener una estimación de la dosis en kg/ha también se carga la medida de la boca de la caja.</li>
+          <li><b>Cajas:</b> se carga el peso de cada caja, en orden. La caja 1 es la del extremo izquierdo mirando en el sentido de avance. Una caja sin dato se deja vacía y su valor se interpola entre las vecinas; una caja que no recogió producto lleva 0. La carga es más cómoda con el celular en posición horizontal.</li>
+          <li><b>Pasadas:</b> se elige el tipo de recorrido que se usará en el lote:
+            <div class="recorridos">
+              <figure><svg class="grafico" data-recorrido="continuo" role="img" aria-label="Recorrido en espiral cuadrada"></svg><figcaption><b>Continuo:</b> todas las pasadas en el mismo sentido, como en un recorrido en redondo.</figcaption></figure>
+              <figure><svg class="grafico" data-recorrido="alternado" role="img" aria-label="Recorrido de ida y vuelta"></svg><figcaption><b>Alternado:</b> pasadas vecinas en sentido contrario (ida y vuelta).</figcaption></figure>
+            </div>
+            Al mover el ancho de trabajo cambian el CV y la dosis. Cada barra del gráfico representa un punto de la franja: al tocarla, debajo del gráfico se indica cuánto aporta a ese punto cada pasada.</li>
+          <li><b>Curva CV:</b> el coeficiente de variación (CV) mide la uniformidad de la distribución. Es el desvío estándar de las cantidades que recibe cada punto de la franja, expresado como porcentaje de la media: cuanto menor es el CV, más pareja queda la dosis en el lote. La pantalla muestra el CV para cada ancho de trabajo; al tocar la curva se elige un ancho. Los colores indican:
+            <ul>
+              <li><b class="cv-bueno">Verde,</b> hasta 15 %: distribución muy buena.</li>
+              <li><b class="cv-medio">Amarillo,</b> de 15 a 25 %: distribución aceptable.</li>
+              <li><b class="cv-malo">Rojo,</b> más de 25 %: distribución no aceptable.</li>
+            </ul>
+            Esta escala se usa en materiales de la FCAyF–UNLP. El programa Spreadmark (Fertiliser Quality Council, Nueva Zelanda) fija como máximo 15 % para fertilizantes nitrogenados y 25 % para los no nitrogenados. Son valores de ensayo: en el lote, el viento y las diferencias del producto suelen empeorar el resultado.</li>
+          <li><b>Dosis:</b> la estimación con el ensayo surge de la masa media por caja, dividida por la cantidad de pasadas y referida a la superficie de la boca; vale para la velocidad y la apertura usadas en el ensayo. La calibración usa tres datos:
+            <ul>
+              <li><b>Caudal (kg/min):</b> con la apertura y el régimen de trabajo, se recoge en bolsas o baldes lo que sale de la máquina durante un tiempo medido y se pesa.</li>
+              <li><b>Velocidad (km/h):</b> se mide el tiempo que tarda el equipo en recorrer una distancia conocida a la marcha de trabajo, por ejemplo 100 m. km/h = 3,6 × metros ÷ segundos. También puede leerse en un GPS.</li>
+              <li><b>Ancho de trabajo (m):</b> el elegido en Curva CV.</li>
+            </ul></li>
+          <li><b>Guardar, compartir e informe:</b> en Ensayo se puede guardar el ensayo en el celular, exportarlo a CSV, compartirlo (por ejemplo, por WhatsApp) o generar el <b>Informe PDF</b>.</li>
         </ol>
       </details>
       <details>
         <summary>Cómo usar el módulo Recomendación y costos</summary>
         <ol>
-          <li><b>Lote:</b> elegí el cultivo y cargá el rendimiento esperado, los nitratos de 0–60 cm a la siembra, el P Bray, la arcilla, la densidad aparente y la zona (norte o sur de la Pampa Deprimida).</li>
+          <li><b>Lote:</b> se elige el cultivo y se cargan el rendimiento esperado, los nitratos de 0–60 cm a la siembra, el P extractable (Bray 1), la arcilla, la densidad aparente y la zona (norte o sur de la Pampa Deprimida).</li>
           <li><b>Dosis N y P:</b> muestra la dosis de N y las dos dosis de P: <b>suficiencia</b> (lleva el P al nivel crítico para esta campaña) y <b>construcción y mantenimiento</b> (además repone lo que se lleva la cosecha).</li>
-          <li><b>Fertilizantes:</b> con "Actualizar precios" se descargan los últimos precios publicados; también podés cargarlos a mano en U$S por tonelada. Con "Editar lista" podés quitar productos; también podés agregar otros.</li>
-          <li><b>Más económica:</b> la combinación de fertilizantes más barata que cubre la dosis.</li>
+          <li><b>Fertilizantes:</b> "Actualizar precios" descarga los últimos precios publicados; también se pueden cargar a mano, en U$S por tonelada. "Editar lista" permite quitar productos o agregar otros.</li>
+          <li><b>Más económica:</b> la combinación de fertilizantes de menor costo que cubre la dosis.</li>
         </ol>
       </details>
       <details>
         <summary>Recomendaciones para regular la distribución</summary>
+        <p class="ayuda">Los dibujos son esquemas de ejemplo, no datos de un ensayo.</p>
         <h3>Antes del ensayo</h3>
+        <svg class="grafico ilustracion" id="ilu-ensayo" role="img" aria-label="Vista desde arriba del tractor y la fertilizadora pasando en forma perpendicular a la fila de cajas"></svg>
         <ul>
           <li>Máquina limpia, con discos y paletas sin desgaste ni deformaciones, nivelada y a la altura de trabajo que indica el fabricante.</li>
           <li>Régimen de la toma de fuerza constante y en el valor indicado por el fabricante.</li>
           <li>Usar el mismo fertilizante que se va a aplicar: granulometría pareja, seco, sin polvo ni terrones.</li>
           <li>Hacer el ensayo sin viento o con viento muy leve, pasando a la velocidad de trabajo y en forma perpendicular a la fila de cajas.</li>
+          <li>Pasar más de una vez sobre la fila, siempre en el mismo sentido, hasta que las cajas acumulen una masa que la balanza pueda registrar. La cantidad de pasadas se carga en Ensayo para que la dosis estimada sea correcta.</li>
           <li>Que las cajas cubran todo el ancho de distribución, incluidas las colas: la app avisa si una caja del extremo todavía recoge bastante.</li>
         </ul>
+        <h3>Por qué no colocar las cajas solo en el ancho de trabajo previsto</h3>
+        <p>Algunos procedimientos, difundidos también por fabricantes, colocan las cajas únicamente en el ancho de trabajo previsto y hacen pasar la máquina por los extremos de la fila. No se recomienda, porque:</p>
+        <ul>
+          <li>Evalúa solo ese ancho: no permite obtener la curva de CV ni saber si otro ancho da mejor resultado.</li>
+          <li>No muestra el perfil de una pasada, de modo que no se ve la asimetría ni se puede identificar la causa de una mala distribución.</li>
+          <li>Deja afuera el aporte de las pasadas más alejadas cuando el producto llega más allá de las dos pasadas vecinas.</li>
+        </ul>
+        <p>Con el perfil completo de una pasada, en cambio, un solo ensayo permite calcular la superposición para cualquier ancho y para los dos tipos de recorrido.</p>
         <h3>Lectura del perfil</h3>
         <ul>
-          <li><b>Perfil asimétrico</b> (más cargado de un lado): revisar la nivelación, el estado y la posición de las paletas, que los dos discos giren igual y el punto de caída del producto sobre los discos.</li>
-          <li><b>Pozo marcado en el centro</b> o picos a los costados: suele corregirse cambiando el punto de caída del producto sobre el disco o la posición de las paletas, según el manual de la máquina.</li>
-          <li><b>Perfil triangular con colas cortas:</b> el alcance no da para el ancho buscado. Trabajar con menos ancho o revisar el régimen de los discos y las paletas.</li>
-          <li><b>Colas largas y bajas:</b> el ancho de trabajo no es el alcance máximo; es el que surge de la curva de CV.</li>
+          <li><b>Perfil correcto</b> (referencia): simétrico, parejo en el centro y con los lados que bajan de a poco.
+            <svg class="grafico ilustracion" data-perfil-tipico="correcto" role="img" aria-label="Perfil simétrico, parejo en el centro"></svg></li>
+          <li><b>Perfil asimétrico</b> (más cargado de un lado): revisar la nivelación, el estado y la posición de las paletas, que los dos discos giren igual y el punto de caída del producto sobre los discos.
+            <svg class="grafico ilustracion" data-perfil-tipico="asimetrico" role="img" aria-label="Perfil más cargado de un lado"></svg></li>
+          <li><b>Pozo marcado en el centro</b> o picos a los costados: suele corregirse cambiando el punto de caída del producto sobre el disco o la posición de las paletas, según el manual de la máquina.
+            <svg class="grafico ilustracion" data-perfil-tipico="pozo" role="img" aria-label="Perfil con pozo en el centro y picos a los costados"></svg></li>
+          <li><b>Perfil triangular con colas cortas:</b> el alcance no da para el ancho buscado. Trabajar con menos ancho o revisar el régimen de los discos y las paletas.
+            <svg class="grafico ilustracion" data-perfil-tipico="triangular" role="img" aria-label="Perfil triangular con colas cortas"></svg></li>
+          <li><b>Colas largas y bajas:</b> el ancho de trabajo no es el alcance máximo; es el que surge de la curva de CV.
+            <svg class="grafico ilustracion" data-perfil-tipico="colas" role="img" aria-label="Perfil con colas largas y bajas"></svg></li>
         </ul>
         <h3>Elección del ancho</h3>
+        <svg class="grafico ilustracion" id="ilu-curva" role="img" aria-label="Curva de CV según el ancho, con el ancho elegido donde termina la franja verde"></svg>
         <ul>
-          <li>Usar el mayor ancho con CV en verde (o, como mucho, en amarillo) para el modo de recorrido que se va a usar en el lote.</li>
+          <li>Usar el mayor ancho con CV en verde (o, como máximo, en amarillo) para el modo de recorrido que se va a usar en el lote.</li>
           <li>Repetir el ensayo al cambiar de fertilizante, de regulación o de máquina.</li>
         </ul>
       </details>
@@ -243,35 +303,35 @@
       <p>Basada en la aplicación FERTICALC (2016). Idea y prototipo original (App Inventor): Ing. Agr. Juan Manuel Vázquez, en colaboración con el Ing. Agr. Roberto Balbuena (Mecanización Agraria, FCAyF–UNLP). Versión Android desarrollada por Lic. Nicolás Carlini e Ing. Marcelo Taffarel. Esta versión fue reescrita por completo, con un nuevo método de cálculo de superposición y CV de ciclo completo.</p>
       <h3>Cómo calcula</h3>
       <p class="ayuda"><b>Distribución.</b> Suma todas las pasadas que alcanzan cada punto del lote (no solo las vecinas) y calcula el CV sobre un ciclo completo: un ancho de trabajo en modo continuo y dos anchos en alternado. Las mitades del alternado se muestran como dato complementario.</p>
-      <p class="ayuda"><b>Recomendación.</b> N: umbral (N del suelo 0–60 cm + fertilizante) menos los nitratos a la siembra. P: dosis equivalente según Rubio et al. (2008, <i>Soil Sci. Soc. Am. J.</i> 72:1721) con arcilla, P Bray y zona; niveles críticos de Sucunza et al. (2018, <i>Eur. J. Agron.</i> 96:87); P exportado en grano según las tablas del IPNI. Costos: los fertilizantes compuestos reparten su precio entre N y P según el valor de cada nutriente en el fertilizante simple más barato.</p>
+      <p class="ayuda"><b>Recomendación.</b> N: umbral (N del suelo 0–60 cm + fertilizante) menos los nitratos a la siembra. P: dosis equivalente según Rubio et al. (2008, <i>Soil Sci. Soc. Am. J.</i> 72:1721) con arcilla, P extractable y zona; niveles críticos de Sucunza et al. (2018, <i>Eur. J. Agron.</i> 96:87); P exportado en grano según las tablas del IPNI. Costos: los fertilizantes compuestos reparten su precio entre N y P según el valor de cada nutriente en el fertilizante simple más barato.</p>
       <h3>Licencia</h3>
-      <p class="ayuda">Software libre bajo la licencia GNU GPL versión 3. Podés usarlo, copiarlo y modificarlo; si distribuís una versión modificada, tiene que mantenerse libre bajo la misma licencia. Se ofrece sin garantía.<br>
+      <p class="ayuda">Software libre bajo la licencia GNU GPL versión 3. Se puede usar, copiar y modificar; una versión modificada que se distribuya debe mantenerse libre bajo la misma licencia. Se ofrece sin garantía.<br>
         Código fuente: <a href="https://github.com/jmvgap/fertilizacion" target="_blank" rel="noopener">github.com/jmvgap/fertilizacion</a></p>
-      <p class="ayuda">No recolecta datos: todo queda en tu teléfono. <a href="https://jmvgap.github.io/fertilizacion/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+      <p class="ayuda">No recolecta datos: todo queda en el teléfono. <a href="https://jmvgap.github.io/fertilizacion/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
       <div class="botones"><button class="btn sec" id="btn-volver">Volver</button></div>
     </div>
   </section>
 
   <!-- ============ CAJAS (perfil único) ============ -->
   <section class="pantalla llena" id="p-cajas">
-    <div class="girar-aviso">↻ Girá el celular para ver mejor esta pantalla</div>
+    <div class="girar-aviso">↻ Girar el celular para ver mejor esta pantalla</div>
     <div class="cabecera-cajas">
       <b>Peso por caja (g)</b>
-      <span class="ayuda">← deslizá de costado →</span>
+      <span class="ayuda">← deslizar de costado →</span>
       <button class="btn peligro chico" id="btn-borrar-valores">Borrar todo</button>
     </div>
     <div id="aviso-cajas"></div>
     <div class="tira-cajas" id="tira-cajas"></div>
-    <p class="ayuda nota-cajas">Caja 1 = extremo izquierdo mirando en el sentido de avance. Vacía = sin dato (se interpola); si no recogió nada, poné 0. Gris = interpolada.</p>
+    <p class="ayuda nota-cajas">Caja 1 = extremo izquierdo mirando en el sentido de avance. Vacía = sin dato (se interpola); si no recogió producto, cargar 0. Gris = interpolada.</p>
   </section>
 
   <!-- ============ PASADAS ============ -->
   <section class="pantalla llena" id="p-pasadas">
-    <div class="girar-aviso">↻ Girá el celular para ver mejor esta pantalla</div>
+    <div class="girar-aviso">↻ Girar el celular para ver mejor esta pantalla</div>
     <div class="controles-pasadas">
       <div class="segmentado" id="modo-pasadas">
-        <button data-modo="continuo">Continuo</button>
-        <button data-modo="alternado">Alternado</button>
+        <button data-modo="continuo"><svg class="icono-recorrido" data-recorrido="continuo" aria-hidden="true"></svg>Continuo</button>
+        <button data-modo="alternado"><svg class="icono-recorrido" data-recorrido="alternado" aria-hidden="true"></svg>Alternado</button>
       </div>
       <div class="control-ancho">
         <button id="ancho-menos" aria-label="Menos ancho">−</button>
@@ -283,7 +343,7 @@
       </div>
       <div class="resultados">
         <div class="dato" id="res-cv"><div class="etq">CV</div><div class="val"></div></div>
-        <div class="dato" id="res-dosis"><div class="etq">Dosis media</div><div class="val"></div></div>
+        <div class="dato" id="res-dosis"><div class="etq">Dosis estimada</div><div class="val"></div></div>
       </div>
     </div>
     <div id="aviso-pasadas"></div>
@@ -306,7 +366,7 @@
       <h2>CV según el ancho de trabajo</h2>
       <svg class="grafico" id="g-cv"></svg>
       <div class="leyenda" id="leyenda-cv"></div>
-      <p class="ayuda">Tocá la curva para elegir un ancho.</p>
+      <p class="ayuda">Al tocar la curva se elige un ancho.</p>
       <div id="resumen-cv"></div>
       <label style="display:block;margin-top:8px;font-size:14px">
         <input type="checkbox" id="ver-mitades"> Mostrar también las mitades del alternado
@@ -320,7 +380,7 @@
   <!-- ============ DOSIS ============ -->
   <section class="pantalla" id="p-dosis">
     <div class="tarjeta">
-      <h2>Dosis medida en el ensayo</h2>
+      <h2>Dosis estimada con el ensayo</h2>
       <div id="dosis-ensayo"></div>
     </div>
     <div class="tarjeta">
@@ -346,7 +406,7 @@
 </main>
 
 <nav class="pestanas" id="pestanas" data-modulo="distribucion">
-  <button class="cambiar-modulo" data-ir-modulo="recomendacion" aria-label="Ir a Recomendación y costos"><span class="flecha">⇄</span>Recomend.</button>
+  <button class="cambiar-modulo" data-inicio aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inicio</button>
   <button data-p="ensayo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Ensayo</button>
   <button data-p="cajas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V12M9 20V7M14 20V9M19 20v-6"/></svg>Cajas</button>
   <button data-p="pasadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c3-8 5-8 8 0M8 18c3-8 5-8 8 0M14 18c3-8 5-8 8 0"/></svg>Pasadas</button>
@@ -354,8 +414,8 @@
   <button data-p="dosis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/></svg>Dosis</button>
 </nav>
 <nav class="pestanas" id="pestanas-reco" data-modulo="recomendacion" hidden>
-  <button class="cambiar-modulo" data-ir-modulo="distribucion" aria-label="Ir a Distribución"><span class="flecha">⇄</span>Distrib.</button>
-  <button data-p="lote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/></svg>Lote</button>
+  <button class="cambiar-modulo" data-inicio aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inicio</button>
+  <button data-p="lote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Lote</button>
   <button data-p="reco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l-1 5 4 11a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3l4-11z"/><path d="M8 14h8"/></svg>Dosis N y P</button>
   <button data-p="fert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l1 5H5z"/><path d="M5 8v12h14V8"/><path d="M12 11v6M9 14h6"/></svg>Fertilizantes</button>
   <button data-p="comb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 6v2M12 16v2"/></svg>Más económica</button>

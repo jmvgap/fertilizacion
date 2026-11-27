@@ -280,11 +280,28 @@ small.eq { color: var(--texto-suave); font-size: 12px; }
 .ayuda-texto summary { font-weight: 600; padding: 4px 0; }
 .ayuda-texto ol, .ayuda-texto ul { padding-left: 20px; margin: 6px 0; }
 .ayuda-texto li { margin-bottom: 6px; font-size: 14px; }
+.ayuda-texto p { font-size: 14px; margin: 6px 0; }
 .ayuda-texto h3 { margin: 10px 0 4px; }
+.ilustracion { height: auto; max-width: 340px; margin: 6px 0; }
+.recorridos { display: flex; gap: 12px; margin: 8px 0; }
+.recorridos figure { flex: 1; margin: 0; color: var(--verde); }
+.recorridos svg { max-width: 90px; height: auto; }
+.recorridos figcaption { color: var(--texto); font-size: 13px; margin-top: 4px; }
+.ayuda-texto .cv-bueno { color: var(--cv-bueno); }
+.ayuda-texto .cv-medio { color: var(--aviso); }
+.ayuda-texto .cv-malo { color: var(--cv-malo); }
+.icono-recorrido { width: 18px; height: 15px; vertical-align: -2px; margin-right: 5px; }
+#modo-pasadas button { white-space: nowrap; }
 
 /* Botón para cambiar de módulo, al principio de cada barra de pestañas */
 nav.pestanas button.cambiar-modulo { flex: 0.8; color: var(--texto-suave); border-right: 1px solid var(--borde); background: #eef0ee; }
-nav.pestanas button.cambiar-modulo .flecha { font-size: 20px; line-height: 24px; font-weight: 700; }
+.modulos-inicio { display: grid; gap: 12px; }
+@media (min-width: 600px) { .modulos-inicio { grid-template-columns: 1fr 1fr; } }
+.modulo-inicio { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0; text-align: left; font: inherit; color: var(--texto); cursor: pointer; border: 1px solid var(--borde); }
+.modulo-inicio:active { background: var(--verde-claro); }
+.modulo-inicio > svg { width: 44px; height: 44px; flex: none; color: var(--verde); }
+.modulo-inicio b { display: block; font-size: 18px; color: var(--verde-osc); margin-bottom: 2px; }
+.modulo-inicio .ayuda { display: block; }
 
 /* Pestaña seleccionada: fondo y franja de color */
 nav.pestanas button.activa { background: var(--verde-claro); color: var(--verde-osc); box-shadow: inset 0 3px 0 var(--verde); }

@@ -3,6 +3,7 @@
 package io.github.jmvgap.fertilizacion;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -22,11 +23,14 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -38,7 +42,7 @@ import java.nio.charset.StandardCharsets;
  *
  * Un WebView no imprime con window.print(), no descarga archivos con
  * a[download] ni abre el selector de archivos por sí solo: para eso está el
- * puente "AndroidApp" (imprimir a PDF y guardar el CSV) y onShowFileChooser
+ * puente "AndroidApp" (imprimir a PDF, guardar y compartir el CSV) y onShowFileChooser
  * (importar CSV).
  *
  * Como en el pasturómetro, con targetSdk 36 el "atrás" se maneja con
@@ -95,6 +99,30 @@ public class MainActivity extends ComponentActivity {
             runOnUiThread(() -> {
                 contenidoPendiente = contenido;
                 crearCsv.launch(nombre);
+            });
+        }
+
+        /** Escribe el archivo en la caché y abre el menú de compartir del sistema. */
+        @JavascriptInterface
+        public void compartirArchivo(String nombre, String contenido, String mime) {
+            runOnUiThread(() -> {
+                try {
+                    File carpeta = new File(getCacheDir(), "compartidos");
+                    carpeta.mkdirs();
+                    File archivo = new File(carpeta, nombre);
+                    try (OutputStream os = new FileOutputStream(archivo)) {
+                        os.write(contenido.getBytes(StandardCharsets.UTF_8));
+                    }
+                    Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".archivos", archivo);
+                    Intent envio = new Intent(Intent.ACTION_SEND)
+                            .setType(mime)
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    envio.setClipData(ClipData.newRawUri(nombre, uri));
+                    startActivity(Intent.createChooser(envio, "Compartir ensayo"));
+                } catch (Exception e) {
+                    aviso("No se pudo compartir el archivo");
+                }
             });
         }
     }

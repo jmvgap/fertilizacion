@@ -216,5 +216,90 @@ const Graficos = (() => {
     t2.textContent = "(no el hueco entre cajas)";
   }
 
-  return { pasadas, curvaCV, perfil, esquemaCajas, fmt };
+  // ---------- Ilustraciones de la Ayuda ----------
+  // Esquemas de ejemplo, no datos de un ensayo. Llevan viewBox fijo porque se
+  // dibujan con la Ayuda oculta, cuando todavía no hay ancho para medir.
+  const PERFILES_TIPICOS = {
+    correcto: [1, 3, 6, 9, 10, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10, 9, 6, 3, 1],
+    asimetrico: [1, 2, 4, 7, 10, 12, 12.5, 12, 11, 10, 8.5, 7, 5.5, 4, 2.5, 1.5, 0.5],
+    pozo: [1, 3, 7, 11, 12.5, 12, 9.5, 6.5, 5, 6.5, 9.5, 12, 12.5, 11, 7, 3, 1],
+    triangular: [0, 0, 0, 1, 3, 5.5, 8, 10.5, 12.5, 10.5, 8, 5.5, 3, 1, 0, 0, 0],
+    colas: [1, 1.5, 2, 2.5, 3, 5, 9, 12, 12.5, 12, 9, 5, 3, 2.5, 2, 1.5, 1],
+  };
+
+  function perfilTipico(svg, tipo) {
+    const valores = PERFILES_TIPICOS[tipo];
+    svg.innerHTML = "";
+    svg.setAttribute("viewBox", "0 0 300 80");
+    const paso = 300 / valores.length, escala = 70 / 13;
+    valores.forEach((v, i) => {
+      if (v > 0) el("rect", { x: i * paso + 1, y: 76 - v * escala, width: paso - 2, height: v * escala, fill: color("--p-cen") }, svg);
+    });
+    el("line", { x1: 0, x2: 300, y1: 76.5, y2: 76.5, stroke: "#9aa59d" }, svg);
+  }
+
+  // Vista desde arriba: la máquina ya pasó la fila y el producto cae detrás.
+  function esquemaEnsayo(svg) {
+    svg.innerHTML = "";
+    svg.setAttribute("viewBox", "0 0 320 222");
+    const verde = color("--verde");
+    const texto = (x, y, cadena, ancla = "middle") => {
+      el("text", { x, y, "text-anchor": ancla }, svg).textContent = cadena;
+    };
+    el("path", { d: "M160 122 L6 158 Q160 192 314 158 Z", fill: color("--p-cen"), "fill-opacity": 0.16 }, svg);
+    // Tractor: ruedas chicas adelante, grandes atrás, capot angosto y cabina.
+    for (const x of [140, 171]) el("rect", { x, y: 10, width: 9, height: 18, rx: 2, fill: "#444" }, svg);
+    for (const x of [130, 177]) el("rect", { x, y: 44, width: 13, height: 34, rx: 3, fill: "#444" }, svg);
+    el("line", { x1: 144, x2: 176, y1: 19, y2: 19, stroke: "#444", "stroke-width": 3 }, svg);
+    el("line", { x1: 138, x2: 182, y1: 61, y2: 61, stroke: "#444", "stroke-width": 4 }, svg);
+    el("rect", { x: 151, y: 4, width: 18, height: 42, rx: 4, fill: verde }, svg);
+    el("rect", { x: 146, y: 42, width: 28, height: 36, rx: 4, fill: color("--verde-osc") }, svg);
+    el("rect", { x: 149, y: 45, width: 22, height: 8, rx: 2, fill: "#cfe3f5" }, svg);
+    // Tres puntos y fertilizadora: tolva y dos discos con paletas.
+    el("path", { d: "M152 78 L148 90 M168 78 L172 90", stroke: "#444", "stroke-width": 2.5, fill: "none" }, svg);
+    el("rect", { x: 134, y: 90, width: 52, height: 24, rx: 2, fill: "#f4f1e8", stroke: "#555" }, svg);
+    el("path", { d: "M134 90 L148 100 H172 L186 90 M134 114 L148 104 H172 L186 114", stroke: "#555", fill: "none" }, svg);
+    el("rect", { x: 148, y: 100, width: 24, height: 4, fill: "#555" }, svg);
+    for (const x of [147, 173]) {
+      el("circle", { cx: x, cy: 122, r: 9, fill: "#fff", stroke: "#555" }, svg);
+      el("path", { d: `M${x - 7} 122 H${x + 7} M${x} 115 V129`, stroke: "#555", "stroke-width": 1.5 }, svg);
+    }
+    el("line", { x1: 214, x2: 214, y1: 70, y2: 34, stroke: "#333", "stroke-width": 2 }, svg);
+    el("path", { d: "M214 26 L208 36 L220 36 Z", fill: "#333" }, svg);
+    texto(224, 46, "Sentido", "start");
+    texto(224, 60, "de avance", "start");
+    for (let i = 0; i < 11; i++) {
+      el("rect", { x: 21 + i * 26, y: 158, width: 18, height: 14, rx: 2, fill: "#fff", stroke: "#555" }, svg);
+    }
+    el("line", { x1: 30, x2: 56, y1: 150, y2: 150, stroke: verde, "stroke-width": 2 }, svg);
+    for (const x of [30, 56]) el("line", { x1: x, x2: x, y1: 145, y2: 155, stroke: verde, "stroke-width": 2 }, svg);
+    texto(30, 141, "centro a centro", "start");
+    texto(21, 186, "Caja 1", "start");
+    texto(299, 186, "Última caja", "end");
+    el("line", { x1: 21, x2: 299, y1: 195, y2: 195, stroke: "#555" }, svg);
+    for (const x of [21, 299]) el("line", { x1: x, x2: x, y1: 190, y2: 200, stroke: "#555" }, svg);
+    texto(160, 214, "Las cajas cubren todo el ancho, con las colas");
+  }
+
+  // Continuo: espiral cuadrada. Alternado: ida y vuelta.
+  function iconoRecorrido(svg, tipo) {
+    svg.innerHTML = "";
+    svg.setAttribute("viewBox", "0 0 100 80");
+    const trazo = "currentColor";
+    const camino = tipo === "continuo"
+      ? { d: "M6 74 H94 V6 H18 V62 H82 V18 H30 V50 H70 V30 H50", punta: "M38 30 L50 24 V36 Z" }
+      : { d: "M14 74 V6 H38 V74 H62 V6 H86 V62", punta: "M86 76 L80 62 H92 Z" };
+    el("path", { d: camino.d, fill: "none", stroke: trazo, "stroke-width": 6, "stroke-linejoin": "round" }, svg);
+    el("path", { d: camino.punta, fill: trazo }, svg);
+  }
+
+  function curvaEjemplo(svg) {
+    const puntos = [[4, 3], [6, 4], [8, 6], [10, 9], [12, 8], [14, 7], [16, 9], [18, 12], [20, 15],
+      [22, 21], [24, 29], [26, 38], [28, 47]].map(([w, cv]) => ({ w, cv }));
+    curvaCV(svg, { series: [{ color: color("--p-der"), puntos }], limites: [15, 25], wActual: 20, alto: 180, anchoFijo: 320 });
+    const x = 40 + ((20 - 4) / 24) * 270;
+    el("text", { x: x - 5, y: 24, "text-anchor": "end" }, svg).textContent = "Ancho elegido";
+  }
+
+  return { pasadas, curvaCV, perfil, esquemaCajas, perfilTipico, esquemaEnsayo, iconoRecorrido, curvaEjemplo, fmt };
 })();

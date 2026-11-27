@@ -31,7 +31,7 @@
     const e = {
       id: null, nombre: "", fecha: new Date().toISOString().slice(0, 10),
       maquina: "", fertilizante: "",
-      nCajas: 15, dCentros: 2, bocaAncho: null, bocaLargo: null,
+      nCajas: 15, dCentros: 2, nPasadas: 1, bocaAncho: null, bocaLargo: null,
       modo: "continuo",
       valores: new Array(15).fill(null),
     };
@@ -59,14 +59,14 @@
   function datosParaCalculo() {
     const r = Motor.completar(ensayo.valores);
     if (!Motor.hayDatos(ensayo.valores)) {
-      return { ok: false, ...r, mensaje: "Todavía no hay pesos cargados. Cargalos en la pantalla Cajas (o cargá el ejemplo)." };
+      return { ok: false, ...r, mensaje: "Todavía no hay pesos cargados. Se cargan en la pantalla Cajas (también hay un ejemplo)." };
     }
     if (r.faltanIzq || r.faltanDer) {
       const partes = [];
       if (r.faltanIzq) partes.push(r.faltanIzq === 1 ? "la caja 1" : `las cajas 1 a ${r.faltanIzq}`);
       if (r.faltanDer) { const n = ensayo.nCajas, a = n - r.faltanDer + 1;
         partes.push(r.faltanDer === 1 ? `la caja ${n}` : `las cajas ${a} a ${n}`); }
-      return { ok: false, ...r, mensaje: `Faltan datos en los extremos (${partes.join(" y ")}). Las cajas de los extremos no se pueden interpolar: si no recogieron nada, poné 0.` };
+      return { ok: false, ...r, mensaje: `Faltan datos en los extremos (${partes.join(" y ")}). Las cajas de los extremos no se pueden interpolar: si no recogieron producto, cargar 0.` };
     }
     if (r.cantMedidas < 3) return { ok: false, ...r, mensaje: "Hacen falta al menos 3 cajas medidas." };
     if (!(ensayo.valores.some((v) => v > 0))) return { ok: false, ...r, mensaje: "Todas las cajas están en cero." };
@@ -104,13 +104,17 @@
 
   function kgHa(gramos) {
     if (!(ensayo.bocaAncho > 0 && ensayo.bocaLargo > 0)) return null;
-    return Motor.gramosAKgHa(gramos, ensayo.bocaAncho, ensayo.bocaLargo);
+    return Motor.gramosAKgHa(gramos / (ensayo.nPasadas || 1), ensayo.bocaAncho, ensayo.bocaLargo);
   }
 
   // ---------- Navegación ----------
-  const VERSION = "3.6.1";
+  const VERSION = "3.7.0";
   let pantallaAnterior = "ensayo";
   $("#version-app").textContent = VERSION;
+  $$("[data-perfil-tipico]").forEach((svg) => Graficos.perfilTipico(svg, svg.dataset.perfilTipico));
+  $$("[data-recorrido]").forEach((svg) => Graficos.iconoRecorrido(svg, svg.dataset.recorrido));
+  Graficos.esquemaEnsayo($("#ilu-ensayo"));
+  Graficos.curvaEjemplo($("#ilu-curva"));
   $$("[data-acerca]").forEach((b) => { b.onclick = () => { if (pantalla !== "acerca" && pantalla !== "ayuda") pantallaAnterior = pantalla; irA("acerca"); }; });
   $$("[data-ayuda]").forEach((b) => { b.onclick = () => { if (pantalla !== "acerca" && pantalla !== "ayuda") pantallaAnterior = pantalla; irA("ayuda"); }; });
   $("#btn-volver-ayuda").onclick = () => irA(pantallaAnterior);
@@ -129,9 +133,9 @@
     const modulo = moduloDe(p);
     if (modulo) { ultimaDeModulo[modulo] = p; escribir("ferticalc.modulo", modulo); }
     $$("section.pantalla").forEach((s) => s.classList.toggle("activa", s.id === "p-" + p));
-    $$("nav.pestanas").forEach((n) => { if (modulo) n.hidden = n.dataset.modulo !== modulo; });
+    // En Inicio no hay barra; en Ayuda y Acerca de queda la del módulo anterior.
+    $$("nav.pestanas").forEach((n) => { if (modulo) n.hidden = n.dataset.modulo !== modulo; else if (p === "inicio") n.hidden = true; });
     $$("nav.pestanas button").forEach((b) => b.classList.toggle("activa", b.dataset.p === p));
-    $$("[data-ir-modulo]").forEach((b) => b.classList.toggle("activa", b.dataset.irModulo === modulo));
     window.scrollTo(0, 0);
     medirNav();
     dibujar();
@@ -160,6 +164,7 @@
     if (i >= 0 && i < orden.length) irA(orden[i]);
   }, { passive: true });
   $$("[data-ir-modulo]").forEach((b) => b.addEventListener("click", () => irA(ultimaDeModulo[b.dataset.irModulo])));
+  $$("[data-inicio]").forEach((b) => b.addEventListener("click", () => irA("inicio")));
 
   function dibujar() {
     if (otrasPantallas[pantalla]) otrasPantallas[pantalla]();
@@ -193,7 +198,7 @@
       if (!inp.dataset.tipo) { ensayo[campo] = inp.value; guardarActual(); return; }
       const r = Motor.leerNumero(inp.value);
       let valido = r.ok && r.valor !== null && r.valor > 0;
-      if (valido && inp.dataset.tipo === "entero") valido = Number.isInteger(r.valor) && r.valor >= 3 && r.valor <= 200;
+      if (valido && inp.dataset.tipo === "entero") valido = Number.isInteger(r.valor) && r.valor >= (campo === "nPasadas" ? 1 : 3) && r.valor <= 200;
       if (campo === "bocaAncho" || campo === "bocaLargo") valido = r.ok; // pueden quedar vacíos
       inp.classList.toggle("invalido", !valido);
       if (!valido) return;
@@ -211,7 +216,7 @@
   function dibujarLista() {
     const lista = leer(CLAVE_ENSAYOS, []);
     const ul = $("#lista-ensayos");
-    if (!lista.length) { ul.innerHTML = `<li><small>Todavía no guardaste ningún ensayo.</small></li>`; return; }
+    if (!lista.length) { ul.innerHTML = `<li><small>Todavía no hay ensayos guardados.</small></li>`; return; }
     ul.innerHTML = "";
     lista.slice().sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")).forEach((e) => {
       const li = document.createElement("li");
@@ -239,7 +244,7 @@
   }
 
   $("#btn-guardar").onclick = () => {
-    if (!ensayo.nombre.trim()) { toast("Poné un nombre al ensayo para guardarlo"); return; }
+    if (!ensayo.nombre.trim()) { toast("Falta el nombre del ensayo para poder guardarlo"); return; }
     const lista = leer(CLAVE_ENSAYOS, []);
     if (!ensayo.id) ensayo.id = Date.now().toString(36);
     const i = lista.findIndex((x) => x.id === ensayo.id);
@@ -257,30 +262,48 @@
     const e = EJEMPLOS[0];
     ensayo = Object.assign(ensayoNuevo(), {
       nombre: e.nombre, maquina: e.maquina, fertilizante: e.fertilizante, dCentros: e.dCentros,
-      bocaAncho: e.bocaAncho, bocaLargo: e.bocaLargo, nCajas: e.valores.length, valores: e.valores.slice(),
+      nPasadas: e.nPasadas, bocaAncho: e.bocaAncho, bocaLargo: e.bocaLargo, nCajas: e.valores.length, valores: e.valores.slice(),
     });
     ensayo.ancho = anchoInicial(ensayo);
     guardarActual(); toast("Ejemplo cargado (datos inventados)"); dibujar();
   };
 
   // ---------- CSV (separador ; y coma decimal, para Excel en castellano) ----------
-  const CAMPOS_CSV = ["nombre", "fecha", "maquina", "fertilizante", "dCentros", "bocaAncho", "bocaLargo"];
+  const CAMPOS_CSV = ["nombre", "fecha", "maquina", "fertilizante", "dCentros", "nPasadas", "bocaAncho", "bocaLargo"];
   const num = (v) => (v === null || v === undefined ? "" : String(+v.toFixed(6)).replace(".", ","));
 
-  $("#btn-exportar").onclick = () => {
+  function archivoCSV() {
     const lineas = CAMPOS_CSV.map((c) => `# ${c};${typeof ensayo[c] === "number" ? num(ensayo[c]) : (ensayo[c] ?? "")}`);
     lineas.push("caja;posicion_m;peso_g");
     const pos = Motor.posiciones(ensayo.nCajas, ensayo.dCentros);
     ensayo.valores.forEach((v, i) => lineas.push(`${i + 1};${num(pos[i])};${num(v)}`));
     const nombre = `ferticalc_${(ensayo.nombre || "ensayo").replace(/[^\w\-]+/g, "_")}.csv`;
-    const texto = "\ufeff" + lineas.join("\r\n");
-    if (Nativo) { Nativo.guardarArchivo(nombre, texto, "text/csv"); return; }
+    return { nombre, texto: "\ufeff" + lineas.join("\r\n") };
+  }
+  function descargar(nombre, texto) {
     const blob = new Blob([texto], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = nombre;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $("#btn-exportar").onclick = () => {
+    const { nombre, texto } = archivoCSV();
+    if (Nativo) Nativo.guardarArchivo(nombre, texto, "text/csv"); else descargar(nombre, texto);
+  };
+  // Compartir: en Android abre el menú del sistema (WhatsApp, correo...);
+  // en el navegador usa Web Share si permite archivos, y si no, lo descarga.
+  $("#btn-compartir").onclick = async () => {
+    const { nombre, texto } = archivoCSV();
+    if (Nativo) { Nativo.compartirArchivo(nombre, texto, "text/csv"); return; }
+    const archivo = new File([texto], nombre, { type: "text/csv" });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      try { await navigator.share({ files: [archivo], title: ensayo.nombre || "Ensayo" }); } catch { /* cancelado */ }
+      return;
+    }
+    toast("Este navegador no permite compartir archivos: se descarga el CSV para enviarlo a mano");
+    descargar(nombre, texto);
   };
   $("#btn-importar").onclick = () => $("#archivo-csv").click();
   $("#archivo-csv").onchange = async (ev) => {
@@ -305,7 +328,7 @@
         const [clave, ...resto] = linea.slice(1).split(";");
         const c = clave.trim(), v = resto.join(";").trim();
         if (CAMPOS_CSV.includes(c)) {
-          if (["dCentros", "bocaAncho", "bocaLargo"].includes(c)) { const r = Motor.leerNumero(v); if (r.ok) e[c] = r.valor; }
+          if (["dCentros", "nPasadas", "bocaAncho", "bocaLargo"].includes(c)) { const r = Motor.leerNumero(v); if (r.ok) e[c] = r.valor; }
           else e[c] = v;
         }
         continue;
@@ -432,7 +455,7 @@
       marcada: barraMarcada, onClick: (i) => { barraMarcada = i; dibujarPasadas(); } });
     $("#res-detalle").innerHTML = barraMarcada != null && g.barras[barraMarcada]
       ? detalleBarra(g.barras[barraMarcada])
-      : "Tocá una barra del gráfico para ver de dónde sale su valor.";
+      : "Al tocar una barra se muestra cuánto aporta cada pasada a ese punto.";
 
     const cajaCV = $("#res-cv");
     cajaCV.querySelector(".val").innerHTML = `${fmt(s.cv, 1)} <small>%</small>`;
@@ -442,7 +465,7 @@
     $("#res-dosis .val").innerHTML = kh !== null ? `${fmt(kh, 0)} <small>kg/ha</small>` : `${fmt(s.media, 2)} <small>g/caja</small>`;
     $("#res-mitades").innerHTML = alt
       ? `Mitades del ciclo (criterio por mitades): izquierda CV ${fmt(s.mitades[0].cv, 1)} %, derecha CV ${fmt(s.mitades[1].cv, 1)} %. El valor principal es el del ciclo completo.`
-      : (kh === null ? "Para ver la dosis en kg/ha cargá la medida de la boca de caja en Ensayo." : "");
+      : (kh === null ? "Para estimar la dosis en kg/ha hay que cargar la medida de la boca de caja en Ensayo." : "");
   }
 
   // Desglose de una barra: aporte de cada pasada al total.
@@ -554,7 +577,7 @@
     const kh = kgHa(s.media);
     cont.innerHTML = kh === null
       ? `<p>Con ${fmt(ensayo.ancho, 1)} m de ancho (${ensayo.modo}): <b>${fmt(s.media, 2)} g por caja</b> en promedio.</p>
-         <div class="aviso">Cargá la medida de la boca de caja en la pantalla Ensayo para pasarlo a kg/ha.</div>`
+         <div class="aviso">Para pasarlo a kg/ha hay que cargar la medida de la boca de caja en la pantalla Ensayo.</div>`
       : `<div class="resultados"><div class="dato"><div class="etq">Con ${fmt(ensayo.ancho, 1)} m (${ensayo.modo})</div>
            <div class="val">${fmt(kh, 0)} <small>kg/ha</small></div></div></div>
          <p class="ayuda">Promedio de ${fmt(s.media, 2)} g por caja en una boca de ${fmt(ensayo.bocaAncho, 1)} × ${fmt(ensayo.bocaLargo, 1)} cm. Vale para la velocidad y apertura con que se hizo el ensayo.</p>`;
@@ -582,17 +605,17 @@
     const ua = navigator.userAgent;
     let ayuda;
     if (/iPhone|iPad|iPod/.test(ua)) {
-      ayuda = "En iPhone: abrila en <b>Safari</b>, tocá el botón <b>Compartir</b> (cuadrado con flecha) y elegí <b>Agregar a inicio</b>.";
+      ayuda = "En iPhone: abrir en <b>Safari</b>, tocar el botón <b>Compartir</b> (cuadrado con flecha) y elegir <b>Agregar a inicio</b>.";
     } else if (/; wv\)|FBAN|FBAV|Instagram|Line\//.test(ua)) {
-      ayuda = "Estás viendo la página dentro de otra aplicación, y ahí no se puede instalar. Tocá el menú <b>⋮</b> y elegí <b>Abrir en Chrome</b> (o copiá la dirección y pegala en Chrome).";
+      ayuda = "La página está abierta dentro de otra aplicación y ahí no se puede instalar. Tocar el menú <b>⋮</b> y elegir <b>Abrir en Chrome</b> (o copiar la dirección y pegarla en Chrome).";
     } else if (/SamsungBrowser/.test(ua)) {
-      ayuda = "En Samsung Internet: tocá el menú <b>≡</b> (abajo), luego <b>Agregar página a</b> → <b>Pantalla de inicio</b>.";
+      ayuda = "En Samsung Internet: tocar el menú <b>≡</b> (abajo), luego <b>Agregar página a</b> → <b>Pantalla de inicio</b>.";
     } else if (/Firefox/.test(ua)) {
-      ayuda = "En Firefox: tocá el menú <b>⋮</b> y elegí <b>Instalar</b>.";
+      ayuda = "En Firefox: tocar el menú <b>⋮</b> y elegir <b>Instalar</b>.";
     } else if (/Android/.test(ua)) {
-      ayuda = "En Chrome: tocá el menú <b>⋮</b> (arriba a la derecha) y elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. Si no aparece, recargá la página y esperá unos segundos.";
+      ayuda = "En Chrome: tocar el menú <b>⋮</b> (arriba a la derecha) y elegir <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. Si no aparece, recargar la página y esperar unos segundos.";
     } else {
-      ayuda = "En la computadora: usá el ícono de instalar que aparece a la derecha de la barra de direcciones de Chrome o Edge.";
+      ayuda = "En la computadora: usar el ícono de instalar que aparece a la derecha de la barra de direcciones de Chrome o Edge.";
     }
     $("#instalar-ayuda").innerHTML = `<div class="aviso" style="margin-top:10px">${ayuda}</div>`;
   };
@@ -670,6 +693,7 @@
       ["Máquina", esc(ensayo.maquina)],
       ["Fertilizante", esc(ensayo.fertilizante)],
       ["Cajas", `${ensayo.nCajas} cajas cada ${fmt(ensayo.dCentros, 2)} m (de centro a centro); cubren ${fmt(ensayo.nCajas * ensayo.dCentros, 1)} m`],
+      ["Pasadas sobre las cajas", String(ensayo.nPasadas || 1)],
       ["Boca de caja", ensayo.bocaAncho > 0 && ensayo.bocaLargo > 0 ? `${fmt(ensayo.bocaAncho, 1)} × ${fmt(ensayo.bocaLargo, 1)} cm` : null],
       ["Escala de CV", `<span class="cv-bueno">verde</span> hasta ${fmt(bueno, 0)} %, <span class="cv-medio">amarillo</span> hasta ${fmt(aceptable, 0)} %, <span class="cv-malo">rojo</span> por encima`],
     ])}</section>`;
@@ -702,7 +726,7 @@
         sombreado: ciclo evaluado · línea de trazos: media</p>
       ${informe.datos([
         ["CV (ciclo completo)", `<b class="${claseTextoCV(s.cv)}">${fmt(s.cv, 1)} %</b>`],
-        ["Dosis media", kh !== null ? `${fmt(kh, 0)} kg/ha` : `${fmt(s.media, 2)} g por caja`],
+        ["Dosis estimada", kh !== null ? `${fmt(kh, 0)} kg/ha` : `${fmt(s.media, 2)} g por caja`],
         alt ? ["CV por mitades (complementario)", `izquierda ${fmt(s.mitades[0].cv, 1)} %, derecha ${fmt(s.mitades[1].cv, 1)} %`] : null,
       ])}</section>`;
 
@@ -755,15 +779,16 @@
 
   // Arranca cuando ya se cargaron todos los módulos.
   document.addEventListener("DOMContentLoaded", () => {
-    if (leer("ferticalc.modulo", "distribucion") === "recomendacion") irA("lote");
-    else irA(Motor.hayDatos(ensayo.valores) ? "pasadas" : "ensayo");
+    if (Motor.hayDatos(ensayo.valores)) ultimaDeModulo.distribucion = "pasadas";
+    irA("inicio");
   });
 
-  // Botón "atrás" de Android: vuelve de Informe, Ayuda y Acerca de; en las
-  // demás pantallas devuelve false y la app se cierra.
+  // Botón "atrás" de Android: vuelve de Informe, Ayuda y Acerca de; desde un
+  // módulo va a Inicio, y en Inicio devuelve false y la app se cierra.
   window.atrasApp = () => {
     if (pantalla === "informe") { irA(pantallaAntesInforme); return true; }
     if (pantalla === "ayuda" || pantalla === "acerca") { irA(pantallaAnterior); return true; }
+    if (moduloDe(pantalla)) { irA("inicio"); return true; }
     return false;
   };
 
