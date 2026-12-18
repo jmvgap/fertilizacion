@@ -83,7 +83,35 @@
     });
   });
 
+  // Valores de suelo que llegan desde la pestaña Muestreo (de un ambiente o
+  // del lote completo). Los que vienen vacíos no se tocan.
+  const DE_MUESTREO = ["bray", "nSuelo", "arcilla", "densidad"];
+  App.cargarAnalisis = (d) => {
+    const nombres = { bray: "P Bray", nSuelo: "nitratos 0–60 cm", arcilla: "arcilla" };
+    const faltan = [];
+    for (const k of DE_MUESTREO) {
+      if (d[k] !== null && d[k] !== undefined && isFinite(d[k])) lote[k] = d[k];
+      else if (nombres[k]) faltan.push(nombres[k]);
+    }
+    lote.origen = d.origen || null;
+    lote.origenFaltan = faltan;
+    guardarLote();
+    dibujarLote();
+    toast("Datos del muestreo cargados en Lote");
+  };
+  // Si se cambia a mano un dato de suelo, deja de valer el aviso de origen.
+  $$("#p-lote [data-lote]").forEach((inp) => inp.addEventListener("input", () => {
+    if (lote.origen && DE_MUESTREO.includes(inp.dataset.lote)) { lote.origen = null; guardarLote(); dibujarOrigen(); }
+  }));
+  function dibujarOrigen() {
+    const faltan = lote.origenFaltan || [];
+    $("#origen-analisis").innerHTML = lote.origen
+      ? `<div class="aviso ok">Datos de suelo del muestreo: <b>${App.informe.esc(lote.origen)}</b>.${faltan.length ? ` Sin dato de ${faltan.join(", ")} en el muestreo: queda el valor que había.` : ""}</div>`
+      : "";
+  }
+
   function dibujarLote() {
+    dibujarOrigen();
     $$("#cultivo-sel button").forEach((b) => b.classList.toggle("activa", b.dataset.cultivo === lote.cultivo));
     $$("#zona-sel button").forEach((b) => b.classList.toggle("activa", +b.dataset.zona === lote.zona));
     $("#tarjeta-n").hidden = lote.cultivo === "soja";

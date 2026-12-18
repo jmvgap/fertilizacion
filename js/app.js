@@ -108,7 +108,7 @@
   }
 
   // ---------- Navegación ----------
-  const VERSION = "3.7.0";
+  const VERSION = "3.8.0";
   let pantallaAnterior = "ensayo";
   $("#version-app").textContent = VERSION;
   $$("[data-perfil-tipico]").forEach((svg) => Graficos.perfilTipico(svg, svg.dataset.perfilTipico));
@@ -146,7 +146,7 @@
   // No actúa donde ya hay algo que se desliza de costado (fila de cajas,
   // deslizador del ancho, tablas, informe).
   let toque = null;
-  const zonasPropias = ".tira-cajas, input, select, textarea, .control-ancho, .tabla-desliza, .informe, details";
+  const zonasPropias = ".tira-cajas, input, select, textarea, .control-ancho, .tabla-desliza, .informe, details, #p-muestreo";
   document.querySelector("main").addEventListener("touchstart", (e) => {
     if (e.touches.length !== 1 || e.target.closest(zonasPropias)) { toque = null; return; }
     toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
@@ -627,7 +627,7 @@
   // Se usa el alto real de la ventana (más confiable que 100dvh en las apps
   // instaladas). Mientras el teclado está abierto no se recalcula, para que la
   // pantalla no se achique; al cerrarse, la vista vuelve arriba.
-  const pantallasLlenas = ["cajas", "pasadas"];
+  const pantallasLlenas = ["cajas", "pasadas", "muestreo"];
   function medirNav() {
     const raiz = document.documentElement.style;
     const nav = $("nav.pestanas:not([hidden])");

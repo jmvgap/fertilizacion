@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Pruebas · Muestreo (Calculadora de Fertilización)</title>
+<style>body{font:15px system-ui;margin:20px} .ok{color:#2e7d32} .mal{color:#b3261e;font-weight:700} li{margin:3px 0}</style></head>
+<body>
+<h1>Pruebas del muestreo (geo.js)</h1><p><a href="pruebas.html">Pruebas de los otros módulos</a></p>
+<p id="resumen"></p>
+<ul id="lista"></ul>
+<script src="js/geo.js"></script>
+<script>
+const res = [];
+const ok = (nombre, cond, detalle = "") => res.push({ nombre, cond: !!cond, detalle });
+const cerca = (a, b, tol) => Math.abs(a - b) <= tol;
+
+// Lote de ejemplo con la forma de una grilla de Soil Sampler (pruebas/soil-sampler-ejemplo.kmz)
+const LOTE = [[-59.86835861504078,-34.592227321385636],[-59.86974534481758,-34.5905667191847],[-59.87113201916218,-34.58890610129857],[-59.87196970221014,-34.589338065126135],[-59.87280739396810,-34.58977002322995],[-59.87230347888702,-34.59058411356979],[-59.87179955393076,-34.591398201838295],[-59.87114845349595,-34.592138722547915],[-59.87049734145403,-34.59287923979944],[-59.87026767767833,-34.59301351459175],[-59.87003801316023,-34.593147788953814],[-59.86919830944873,-34.59268755804549]];
+
+(async () => {
+  // Números
+  ok("leerNumero con coma", Geo.leerNumero("6,5") === 6.5);
+  ok("leerNumero vacío = null", Geo.leerNumero("  ") === null);
+  ok("leerNumero inválido = NaN", isNaN(Geo.leerNumero("6,5,1")));
+  ok("fmt con coma", Geo.fmt(1234.567, 1) === "1234,6");
+
+  // Medidas: el lote de Soil Sampler mide 8,97 ha y 1272 m de perímetro
+  const med = Geo.medidas([LOTE]);
+  ok("Superficie del lote ≈ 8,97 ha", cerca(med.ha, 8.97, 0.02), Geo.fmt(med.ha, 3));
+  ok("Perímetro ≈ 1272 m", cerca(med.perimetro, 1272, 3), Geo.fmt(med.perimetro, 1));
+  const cuad = [[0, 0], [100, 0], [100, 100], [0, 100]];
+  ok("Área de un cuadrado de 100 m", Math.abs(Geo.areaAnillo(cuad)) === 10000);
+  ok("Hueco descuenta área", Geo.areaPoligono([cuad, [[40, 40], [60, 40], [60, 60], [40, 60]]]) === 9600);
+  ok("Punto en polígono", Geo.enPoligono([50, 50], [cuad]) && !Geo.enPoligono([150, 50], [cuad]));
+  ok("Punto en el hueco no cuenta", !Geo.enPoligono([50, 50], [cuad, [[40, 40], [60, 40], [60, 60], [40, 60]]]));
+  ok("Distancia al borde", Geo.distBorde([50, 10], [cuad]) === 10);
+  const sq = (x0, y0, l) => [[x0, y0], [x0 + l, y0], [x0 + l, y0 + l], [x0, y0 + l]].map(([x, y]) => [-60 + x / 91700, -34.6 + y / 111000]);
+  const hd = Geo.haDentro([sq(0, 0, 200)], [sq(100, 0, 300)]);
+  ok("Superficie de un ambiente dentro del lote (mitad de 4 ha = 2 ha)", cerca(hd, 2, 0.04), Geo.fmt(hd, 3));
+  ok("Autocruce detectado", Geo.seAutocruza([[0, 0], [100, 100], [100, 0], [0, 100]]) && !Geo.seAutocruza(cuad));
+  ok("Distancia geodésica 1° de latitud ≈ 111,2 km", cerca(Geo.distancia([-60, -34], [-60, -35]), 111195, 50));
+  ok("Rumbo al este = 90°", cerca(Geo.rumbo([-60, -34], [-59.99, -34]), 90, 0.1));
+
+  // Intensidad: distancia ⇄ puntos por hectárea
+  ok("100 m = 1 punto/ha", Geo.puntosPorHa(100) === 1);
+  ok("1 punto/ha = 100 m", Geo.distanciaDePuntosPorHa(1) === 100);
+  ok("0,5 puntos/ha ≈ 141,4 m", cerca(Geo.distanciaDePuntosPorHa(0.5), 141.42, 0.01));
+  ok("Ida y vuelta exacta", cerca(Geo.puntosPorHa(Geo.distanciaDePuntosPorHa(2.7)), 2.7, 1e-12));
+
+  // Grilla
+  const g = Geo.grilla({ anillos: [cuad], contiene: (p) => Geo.enPoligono(p, [cuad]), distancia: 25, angulo: 0, desfaseU: 0.5, desfaseV: 0.5, centro: [50, 50] });
+  ok("Grilla de 25 m en 1 ha = 16 puntos", g.length === 16, g.length);
+  const minDist = Math.min(...g.map((p, i) => Math.min(...g.filter((_, j) => j !== i).map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))));
+  ok("Separación = 25 m", cerca(minDist, 25, 1e-9));
+  ok("Recorrido en peine (pasos de 25 m)", g.every((p, i) => i === 0 || cerca(Math.hypot(p[0] - g[i - 1][0], p[1] - g[i - 1][1]), 25, 1e-9)));
+  const conBorde = Geo.grilla({ anillos: [cuad], contiene: (p) => Geo.enPoligono(p, [cuad]) && Geo.distBorde(p, [cuad]) >= 20, distancia: 25, angulo: 0, desfaseU: 0.5, desfaseV: 0.5, centro: [50, 50] });
+  ok("El borde de 20 m deja los 4 centrales", conBorde.length === 4, conBorde.length);
+
+  // La grilla del lote de Soil Sampler: 100 m, alineada al lado largo → 10 puntos sin borde
+  const pr = Geo.proyeccionDe([LOTE]);
+  const xy = LOTE.map(pr.a);
+  const ang = Geo.rumboLadoMasLargo(xy);
+  ok("Orientación automática ≈ 146° (lado largo)", cerca(ang, 146, 1.5), ang);
+  let mejor = 0;
+  for (let du = 0; du < 1; du += 0.1) for (let dv = 0; dv < 1; dv += 0.1) {
+    const pts = Geo.grilla({ anillos: [xy], contiene: (p) => Geo.enPoligono(p, [xy]), distancia: 100, angulo: ang, desfaseU: du, desfaseV: dv });
+    mejor = Math.max(mejor, pts.length);
+  }
+  ok("Grilla de 100 m en 8,97 ha: hasta 10–11 puntos", mejor >= 9 && mejor <= 11, mejor);
+  ok("Distancia demasiado chica = null", Geo.grilla({ anillos: [xy], contiene: () => true, distancia: 0.5, angulo: 0 }) === null);
+
+  // Piques de muestras compuestas
+  const pg = Geo.piquesEnGrilla({ anillos: [xy], contiene: (p) => Geo.enPoligono(p, [xy]) && Geo.distBorde(p, [xy]) >= 10, area: Geo.areaPoligono([xy]), n: 20, angulo: ang });
+  ok("20 piques en grilla (±1)", Math.abs(pg.length - 20) <= 1, pg.length);
+  const pa = Geo.piquesAlAzar({ anillos: [xy], contiene: (p) => Geo.enPoligono(p, [xy]) && Geo.distBorde(p, [xy]) >= 10, area: Geo.areaPoligono([xy]), n: 20, semilla: 3 });
+  ok("20 piques al azar, todos adentro", pa.length === 20 && pa.every((p) => Geo.enPoligono(p, [xy]) && Geo.distBorde(p, [xy]) >= 10));
+  const pa2 = Geo.piquesAlAzar({ anillos: [xy], contiene: (p) => Geo.enPoligono(p, [xy]), area: Geo.areaPoligono([xy]), n: 20, semilla: 3 });
+  const pa3 = Geo.piquesAlAzar({ anillos: [xy], contiene: (p) => Geo.enPoligono(p, [xy]), area: Geo.areaPoligono([xy]), n: 20, semilla: 3 });
+  ok("Misma semilla, mismos piques", JSON.stringify(pa2) === JSON.stringify(pa3));
+
+  // Estadísticas y conversiones
+  const e = Geo.estadisticas([10, 12, 14, null]);
+  ok("Media y CV", e.n === 3 && e.media === 12 && cerca(e.cv, 16.667, 0.01));
+  ok("Nitratos: 2 × DA × suma de capas", Geo.nitratosKgHa([10, 6, 4], 1.25) === 50);
+  ok("Nitratos con una capa faltante = null", Geo.nitratosKgHa([10, null, 4], 1.25) === null);
+
+  // CSV de laboratorio
+  const lab = Geo.leerLaboratorio("Muestra;P (ppm);MO;pH;n020\nG01;12,5;3,1;6,2;8\nG02;;2,9;5,8;\nG03;abc;2;6;7\n");
+  ok("Laboratorio: 3 filas", lab.filas.length === 3);
+  ok("Laboratorio: columnas por nombre", lab.columnas.bray === 1 && lab.columnas.mo === 2 && lab.columnas.ph === 3 && lab.columnas.n020 === 4);
+  ok("Laboratorio: coma decimal", lab.filas[0].valores.bray === 12.5 && lab.filas[0].valores.mo === 3.1);
+  ok("Laboratorio: valor inválido informado", lab.errores.length === 1);
+  const lab2 = Geo.leerLaboratorio("Muestra;P Bray (ppm);N 0-20;N-NO3 20-40;NO3 40-60;Arcilla %;M.O. (%);pH agua\nA1;9,5;12;8;5;24;3,1;5,9\n");
+  ok("Laboratorio: encabezados con espacios, signos y unidades", ["bray", "n020", "n2040", "n4060", "arcilla", "mo", "ph"].every((k) => lab2.columnas[k] !== undefined), JSON.stringify(lab2.columnas));
+  const csv = Geo.escribirCSV([["a", "b;c"], [1, 'x"y']]);
+  const ida = Geo.leerCSV(csv);
+  ok("CSV ida y vuelta", ida[0][1] === "b;c" && ida[1][1] === 'x"y');
+
+  // KML y KMZ
+  const kml = Geo.escribirKML("Prueba", [{ nombre: "Lote", poligonos: [{ nombre: "L", anillos: [LOTE], color: "#ffffff" }] }, { nombre: "Puntos", puntos: [{ nombre: "G01", coord: [-59.07, -34.59], color: "#2e7d32", datos: { bray: 12 } }] }]);
+  const leido = Geo.leerKML(kml);
+  ok("KML ida y vuelta: polígono", leido[0].tipo === "poligono" && leido[0].anillos[0].length === LOTE.length);
+  ok("KML ida y vuelta: punto y datos", leido[1].tipo === "punto" && leido[1].props.bray === "12");
+  const gj = Geo.leerGeoJSON({ type: "FeatureCollection", features: [{ type: "Feature", properties: { ambiente: "Loma" }, geometry: { type: "MultiPolygon", coordinates: [[[[0, 0], [1, 0], [1, 1], [0, 0]]], [[[2, 2], [3, 2], [3, 3], [2, 2]]]] } }] });
+  ok("GeoJSON MultiPolygon → 2 ambientes con nombre", gj.length === 2 && gj[0].nombre === "Loma" && gj[0].anillos[0].length === 3);
+  try {
+    const r = await fetch("pruebas/soil-sampler-ejemplo.kmz");
+    if (r.ok) {
+      const fs = await Geo.leerArchivoGeo("x.kmz", await r.arrayBuffer());
+      ok("KMZ de Soil Sampler: 1 lote y 10 puntos", fs.filter((f) => f.tipo === "poligono").length === 1 && fs.filter((f) => f.tipo === "punto").length === 10);
+    }
+  } catch (err) { ok("KMZ de Soil Sampler", false, err.message); }
+
+  const malas = res.filter((r) => !r.cond).length;
+  document.getElementById("resumen").innerHTML = malas ? `<b class="mal">${malas} de ${res.length} pruebas fallan</b>` : `<b class="ok">${res.length}/${res.length} pruebas correctas</b>`;
+  document.getElementById("lista").innerHTML = res.map((r) => `<li class="${r.cond ? "ok" : "mal"}">${r.cond ? "✔" : "✘"} ${r.nombre}${r.detalle !== "" ? ` <small>(${r.detalle})</small>` : ""}</li>`).join("");
+  document.title = (malas ? "FALLA " : "OK ") + document.title;
+})();
+</script>
+</body>
+</html>

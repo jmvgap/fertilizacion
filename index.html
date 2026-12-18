@@ -9,6 +9,7 @@
 <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
 <link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/muestreo.css">
 </head>
 <body>
 <main>
@@ -26,7 +27,7 @@
       </button>
       <button class="tarjeta modulo-inicio" data-ir-modulo="recomendacion">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l-1 5 4 11a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3l4-11z"/><path d="M8 14h8"/></svg>
-        <span><b>Recomendación y costos</b><span class="ayuda">Dosis de N y P del lote y combinación de fertilizantes de menor costo.</span></span>
+        <span><b>Recomendación y costos</b><span class="ayuda">Muestreo de suelos en grilla o por ambientes, dosis de N y P del lote y combinación de fertilizantes de menor costo.</span></span>
       </button>
     </div>
   </section>
@@ -91,6 +92,56 @@
     </div>
   </section>
 
+  <!-- ============ RECOMENDACIÓN: MUESTREO ============ -->
+  <section class="pantalla llena" id="p-muestreo">
+    <div class="m-inicio" id="m-inicio">
+      <div class="titulo-app">
+        <div><b>Muestreo de suelos</b><small>Lotes, ambientes y puntos de muestreo</small></div>
+        <button class="btn-info" data-ayuda aria-label="Ayuda">?</button>
+        <button class="btn-info" data-acerca aria-label="Acerca de">i</button>
+      </div>
+      <div id="m-lista"></div>
+      <div class="botones">
+        <button class="btn" id="m-nuevo">+ Nuevo lote</button>
+        <button class="btn sec" id="m-importar">Importar lote (KML, KMZ, GeoJSON)</button>
+        <button class="btn sec" id="m-menu-btn2">Más opciones</button>
+      </div>
+      <p class="ayuda">Los lotes, ambientes, puntos y análisis quedan guardados en este teléfono. Internet se usa solo para las imágenes del mapa de fondo.</p>
+    </div>
+    <div class="m-lote" id="m-lote" hidden>
+      <div class="m-cab">
+        <button class="m-btn-cab" id="m-atras" aria-label="Volver a los lotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b id="m-titulo"></b>
+        <button class="m-btn-cab" id="m-menu-btn" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+      </div>
+      <div class="m-cuerpo">
+        <div class="mapa-envoltura">
+          <div id="m-mapa"></div>
+          <div class="mapa-botones mapa-control">
+            <button class="btn-mapa" id="m-capa" aria-label="Mapa de fondo" title="Mapa de fondo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+            <button class="btn-mapa" id="m-ubicacion" aria-label="Mi ubicación" title="Mi ubicación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+            <button class="btn-mapa" id="m-encuadrar" aria-label="Ver todo el lote" title="Ver todo el lote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+            <button class="btn-mapa" id="m-acercar" aria-label="Acercar">+</button>
+            <button class="btn-mapa" id="m-alejar" aria-label="Alejar">−</button>
+          </div>
+          <div class="mapa-aviso" id="m-aviso" hidden></div>
+        </div>
+        <div class="m-lado">
+          <div class="m-pasos" id="m-pasos">
+            <button data-paso="lote">Ambientes</button>
+            <button data-paso="diseno">Diseño</button>
+            <button data-paso="campo">Campo</button>
+            <button data-paso="analisis">Análisis</button>
+            <button data-paso="resultados">Resultados</button>
+          </div>
+          <div class="m-panel" id="m-panel"></div>
+        </div>
+      </div>
+    </div>
+    <dialog class="m-dlg" id="m-dlg"></dialog>
+    <input type="file" id="m-archivo" hidden>
+  </section>
+
   <!-- ============ RECOMENDACIÓN: LOTE ============ -->
   <section class="pantalla" id="p-lote">
     <div class="titulo-app">
@@ -98,6 +149,7 @@
       <button class="btn-info" data-ayuda aria-label="Ayuda">?</button>
       <button class="btn-info" data-acerca aria-label="Acerca de">i</button>
     </div>
+    <div id="origen-analisis"></div>
     <div class="tarjeta">
       <div class="fila fila-centro">
         <div class="segmentado" id="cultivo-sel" style="flex:2">
@@ -203,7 +255,7 @@
       <p>La aplicación tiene dos módulos independientes:</p>
       <ul>
         <li><b>Distribución:</b> evalúa, con un ensayo de cajas, la uniformidad con que una fertilizadora reparte el producto, y ayuda a definir el ancho de trabajo y a regular la dosis.</li>
-        <li><b>Recomendación y costos:</b> calcula las dosis de N y P de un lote, compara el costo de los fertilizantes y busca la combinación de menor costo.</li>
+        <li><b>Recomendación y costos:</b> planifica y guía el muestreo de suelos, calcula las dosis de N y P de un lote, compara el costo de los fertilizantes y busca la combinación de menor costo.</li>
       </ul>
       <p>La pantalla de <b>Inicio</b> muestra los dos módulos. Para cambiar de módulo se vuelve a ella con el botón <b>Inicio</b> (la casa) de la barra inferior o con el botón "atrás" del celular. Dentro de cada módulo, las pantallas se cambian con las pestañas de abajo o deslizando el dedo de costado.</p>
       <details open>
@@ -236,6 +288,14 @@
       <details>
         <summary>Cómo usar el módulo Recomendación y costos</summary>
         <ol>
+          <li><b>Muestreo</b> (opcional): planifica el muestreo de suelos del lote y resume los análisis por ambiente.
+            <ul>
+              <li><b>Ambientes:</b> el lote se dibuja sobre el mapa satelital, se marca caminando con el GPS o se importa (KML, KMZ o GeoJSON; un KMZ de Soil Sampler trae también su grilla). Los ambientes (loma, media loma, bajo…) se dibujan o se importan de un mapa de ambientes.</li>
+              <li><b>Diseño:</b> en <b>grilla</b> cada punto es una muestra; la intensidad se define con la <b>distancia entre puntos</b> o con los <b>puntos por hectárea</b>, y al cambiar uno se actualiza el otro. La grilla se puede girar y correr, y alejar del borde. <b>Por ambientes</b>, cada ambiente da una muestra compuesta de varios piques (habitualmente entre 15 y 30).</li>
+              <li><b>Campo:</b> la flecha y la distancia guían hasta cada punto; al llegar el teléfono vibra, y «Tomar» guarda la hora y la posición.</li>
+              <li><b>Análisis:</b> se cargan los resultados del laboratorio a mano o desde un CSV. La planilla para el laboratorio ya lleva las etiquetas de las muestras. Para los nitratos se cargan las tres capas (0–20, 20–40 y 40–60 cm) en ppm.</li>
+              <li><b>Resultados:</b> promedio por ambiente y mapa de cada variable. El botón de cada ambiente pasa su P Bray, nitratos, arcilla y densidad aparente a la pestaña <b>Lote</b>.</li>
+            </ul></li>
           <li><b>Lote:</b> se elige el cultivo y se cargan el rendimiento esperado, los nitratos de 0–60 cm a la siembra, el P extractable (Bray 1), la arcilla, la densidad aparente y la zona (norte o sur de la Pampa Deprimida).</li>
           <li><b>Dosis N y P:</b> muestra la dosis de N y las dos dosis de P: <b>suficiencia</b> (lleva el P al nivel crítico para esta campaña) y <b>construcción y mantenimiento</b> (además repone lo que se lleva la cosecha).</li>
           <li><b>Fertilizantes:</b> "Actualizar precios" descarga los últimos precios publicados; también se pueden cargar a mano, en U$S por tonelada. "Editar lista" permite quitar productos o agregar otros.</li>
@@ -293,7 +353,7 @@
       <h2>Calculadora de Fertilización</h2>
       <p class="ayuda">Versión <span id="version-app"></span></p>
       <p><b>Distribución:</b> ensayo de distribución transversal de fertilizadoras con bandejas: superposición de pasadas, coeficiente de variación según el ancho de trabajo y dosis.</p>
-      <p><b>Recomendación y costos:</b> dosis de N y P según análisis de suelo, costo por unidad de nutriente y combinación de fertilizantes más económica. Basado en la app Ferti (2025) del mismo autor.</p>
+      <p><b>Recomendación y costos:</b> muestreo de suelos en grilla o por ambientes con GPS; dosis de N y P según análisis de suelo, costo por unidad de nutriente y combinación de fertilizantes más económica. Basado en la app Ferti (2025) del mismo autor.</p>
       <h3>Desarrollo</h3>
       <p><b>Ing. Agr. Juan Manuel Vázquez</b><br>
         Departamento de Tecnología, Universidad Nacional de Luján<br>
@@ -307,7 +367,8 @@
       <h3>Licencia</h3>
       <p class="ayuda">Software libre bajo la licencia GNU GPL versión 3. Se puede usar, copiar y modificar; una versión modificada que se distribuya debe mantenerse libre bajo la misma licencia. Se ofrece sin garantía.<br>
         Código fuente: <a href="https://github.com/jmvgap/fertilizacion" target="_blank" rel="noopener">github.com/jmvgap/fertilizacion</a></p>
-      <p class="ayuda">No recolecta datos: todo queda en el teléfono. <a href="https://jmvgap.github.io/fertilizacion/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+      <p class="ayuda"><b>Muestreo.</b> Grilla cuadrada: puntos por hectárea = 10.000 ÷ distancia². N de nitratos 0–60 cm (kg N/ha) = 2 × densidad aparente × suma de las capas 0–20, 20–40 y 40–60 cm en ppm. Imágenes satelitales © Esri, Maxar, Earthstar Geographics; mapa de calles © colaboradores de OpenStreetMap.</p>
+      <p class="ayuda">No recolecta datos: todo queda en el teléfono. Internet se usa solo para actualizar los precios y para las imágenes del mapa de fondo del muestreo. <a href="https://jmvgap.github.io/fertilizacion/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
       <div class="botones"><button class="btn sec" id="btn-volver">Volver</button></div>
     </div>
   </section>
@@ -415,6 +476,7 @@
 </nav>
 <nav class="pestanas" id="pestanas-reco" data-modulo="recomendacion" hidden>
   <button class="cambiar-modulo" data-inicio aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inicio</button>
+  <button data-p="muestreo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l7-3 9 4-2 13-11-2z"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="14" cy="10" r="1.3" fill="currentColor"/><circle cx="10" cy="14" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/></svg>Muestreo</button>
   <button data-p="lote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Lote</button>
   <button data-p="reco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l-1 5 4 11a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3l4-11z"/><path d="M8 14h8"/></svg>Dosis N y P</button>
   <button data-p="fert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l1 5H5z"/><path d="M5 8v12h14V8"/><path d="M12 11v6M9 14h6"/></svg>Fertilizantes</button>
@@ -429,5 +491,8 @@
 <script src="js/recomendacion.js"></script>
 <script src="js/app.js"></script>
 <script src="js/app-reco.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/app-muestreo.js"></script>
 </body>
 </html>

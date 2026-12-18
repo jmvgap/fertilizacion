@@ -12,6 +12,12 @@ Web app instalable en el celular que funciona sin conexión. El módulo **Distri
 - **Dosis:** dosis del ensayo en kg/ha, calibración por caudal (kg/ha = kg/min × 600 ÷ (km/h × m)) y caudal necesario para una dosis.
 
 ## Módulo Recomendación y costos (antes app Ferti)
+- **Muestreo:** muestreo de suelos con mapa satelital y GPS. Reemplaza a apps como Soil Sampler, sin publicidad ni seguimiento.
+  - Lotes dibujados, marcados con el GPS o importados (KML, KMZ, GeoJSON; un KMZ de Soil Sampler trae su grilla). Ambientes dibujados o importados (por ejemplo, de QGIS).
+  - **Grilla** (muestra por punto): intensidad por **distancia entre puntos ⇄ puntos por hectárea**, vinculadas (puntos/ha = 10.000 ÷ d²); orientación automática o manual, corrimiento, distancia al borde. **Por ambientes** (compuestas): N piques por ambiente, en grilla regular o al azar.
+  - Campo: flecha, distancia, aviso al llegar, toma con hora y posición. Mapa guardado para trabajar sin señal.
+  - Análisis: planilla CSV para el laboratorio, que completada se vuelve a importar. Resultados por ambiente (media y CV), mapa por variable y exportación a CSV, KML y GeoJSON.
+  - El botón de cada ambiente pasa **P Bray, nitratos 0–60 cm (2 × DA × Σ ppm de las tres capas), arcilla y densidad** a la pestaña Lote.
 - **Lote:** cultivo (maíz, soja o trigo), rendimiento esperado, N de nitratos 0–60 cm, P Bray, arcilla, densidad aparente y zona (norte o sur de la Pampa Deprimida).
 - **Dosis N y P:**
   - N por umbral.
@@ -51,6 +57,9 @@ Software libre bajo la [GNU GPL versión 3 o posterior](LICENSE). Podés usarlo,
   - `js/app.js`: pantallas del módulo Distribución y funciones compartidas.
   - `js/recomendacion.js`: cálculos del módulo Recomendación y costos.
   - `js/app-reco.js`: pantallas del módulo Recomendación y costos.
+  - `js/geo.js`: motor del muestreo (geometría, grillas, piques, estadísticas, CSV, KML/KMZ/GeoJSON); lo prueba [`pruebas-muestreo.html`](pruebas-muestreo.html).
+  - `js/mapa.js`: mapa propio sin bibliotecas (teselas de Esri u OpenStreetMap, guardadas con la Cache API para usar sin señal).
+  - `js/app-muestreo.js` y `css/muestreo.css`: pestaña Muestreo.
   - `js/catalogo.js`: catálogo de fertilizantes compartido con los módulos futuros.
   - `js/ejemplos.js`: ensayo de ejemplo con datos **inventados**.
   - `sw.js` y `manifest.webmanifest`: instalación y funcionamiento sin conexión.
